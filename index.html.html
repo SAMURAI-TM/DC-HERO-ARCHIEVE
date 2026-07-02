@@ -1,0 +1,690 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Hero Archive Vol. 1</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Work+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#0b1220;
+    --paper:#f2ede1;
+    --paper-dim:#e7dfcd;
+    --crimson:#d7263d;
+    --gold:#f2a900;
+    --steel:#2f6690;
+    --line:#111318;
+  }
+
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    font-family:'Work Sans', sans-serif;
+    background-color:var(--paper);
+    background-image:
+      radial-gradient(circle, rgba(11,18,32,0.08) 1px, transparent 1.2px);
+    background-size:14px 14px;
+    color:var(--ink);
+    min-height:100vh;
+  }
+
+  h1,h2,h3,.display{
+    font-family:'Bebas Neue', sans-serif;
+    letter-spacing:1px;
+  }
+
+  button{font-family:inherit;cursor:pointer;}
+
+  /* ---------- layout shells ---------- */
+  .screen{
+    min-height:100vh;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    padding:32px 16px;
+  }
+  .hidden{display:none !important;}
+
+  /* ---------- comic panel base ---------- */
+  .panel{
+    background:var(--paper);
+    border:4px solid var(--line);
+    box-shadow:8px 8px 0 var(--line);
+    position:relative;
+  }
+
+  /* ---------- AUTH SCREEN ---------- */
+  .cover{
+    width:100%;
+    max-width:440px;
+  }
+  .cover-banner{
+    background:var(--ink);
+    color:var(--paper);
+    padding:22px 24px 18px;
+    border:4px solid var(--line);
+    border-bottom:none;
+    position:relative;
+    overflow:hidden;
+  }
+  .cover-banner::after{
+    content:"";
+    position:absolute;
+    top:-40%; right:-20%;
+    width:140px; height:220%;
+    background:var(--crimson);
+    transform:rotate(18deg);
+    opacity:.9;
+  }
+  .cover-banner .eyebrow{
+    font-size:12px;
+    letter-spacing:3px;
+    color:var(--gold);
+    font-weight:700;
+    position:relative;
+    z-index:1;
+  }
+  .cover-banner h1{
+    font-size:44px;
+    margin:2px 0 0;
+    line-height:0.95;
+    position:relative;
+    z-index:1;
+  }
+  .cover-banner p{
+    margin:6px 0 0;
+    font-size:13px;
+    color:var(--paper-dim);
+    position:relative;
+    z-index:1;
+    max-width:80%;
+  }
+
+  .tabs{
+    display:flex;
+    border:4px solid var(--line);
+    border-top:none;
+  }
+  .tab{
+    flex:1;
+    background:var(--paper-dim);
+    border:none;
+    padding:12px 0;
+    font-family:'Bebas Neue',sans-serif;
+    font-size:18px;
+    letter-spacing:2px;
+    border-right:4px solid var(--line);
+  }
+  .tab:last-child{border-right:none;}
+  .tab.active{
+    background:var(--gold);
+  }
+
+  .form-panel{
+    border:4px solid var(--line);
+    border-top:none;
+    padding:26px 24px 28px;
+    background:#fffdf8;
+  }
+
+  .field{margin-bottom:16px;}
+  .field label{
+    display:block;
+    font-size:11px;
+    font-weight:700;
+    letter-spacing:1.5px;
+    text-transform:uppercase;
+    margin-bottom:6px;
+    color:#3a3f4b;
+  }
+  .field input{
+    width:100%;
+    padding:11px 12px;
+    border:2.5px solid var(--line);
+    background:var(--paper);
+    font-size:14px;
+    font-family:inherit;
+  }
+  .field input:focus{
+    outline:3px solid var(--steel);
+    outline-offset:1px;
+  }
+
+  .primary-btn{
+    width:100%;
+    padding:13px 0;
+    background:var(--crimson);
+    color:var(--paper);
+    border:3px solid var(--line);
+    font-family:'Bebas Neue',sans-serif;
+    font-size:20px;
+    letter-spacing:2px;
+    box-shadow:4px 4px 0 var(--line);
+    transition:transform .08s ease;
+  }
+  .primary-btn:active{
+    transform:translate(4px,4px);
+    box-shadow:0 0 0 var(--line);
+  }
+
+  .msg{
+    margin-top:14px;
+    font-size:13px;
+    font-weight:600;
+    padding:10px 12px;
+    border:2px solid var(--line);
+  }
+  .msg.error{background:#ffe1e5;color:#7a0e1d;}
+  .msg.success{background:#e3f6e1;color:#245c1d;}
+
+  .switch-hint{
+    margin-top:16px;
+    font-size:12px;
+    text-align:center;
+    color:#555;
+  }
+  .switch-hint button{
+    background:none;border:none;color:var(--steel);
+    font-weight:700;text-decoration:underline;padding:0;font-size:12px;
+  }
+
+  /* ---------- DASHBOARD ---------- */
+  #dashboard-screen{
+    display:none;
+    flex-direction:column;
+    align-items:stretch;
+    padding:0;
+    min-height:100vh;
+  }
+  .topbar{
+    background:var(--ink);
+    color:var(--paper);
+    border-bottom:4px solid var(--line);
+    padding:16px 24px;
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    flex-wrap:wrap;
+    gap:10px;
+  }
+  .topbar .brand{display:flex;align-items:center;gap:10px;}
+  .topbar .brand .dot{
+    width:14px;height:14px;background:var(--crimson);
+    border:2px solid var(--paper);border-radius:50%;
+  }
+  .topbar h2{margin:0;font-size:26px;}
+  .topbar .who{font-size:13px;color:var(--paper-dim);}
+  .logout-btn{
+    background:var(--gold);
+    border:2.5px solid var(--line);
+    padding:8px 16px;
+    font-family:'Bebas Neue',sans-serif;
+    font-size:14px;
+    letter-spacing:1.5px;
+    box-shadow:3px 3px 0 var(--line);
+  }
+  .logout-btn:active{transform:translate(3px,3px);box-shadow:0 0 0 var(--line);}
+
+  .intro-strip{
+    padding:18px 24px 6px;
+    max-width:900px;
+  }
+  .intro-strip p{
+    font-size:13px;
+    color:#333;
+    line-height:1.5;
+  }
+
+  .grid{
+    display:grid;
+    grid-template-columns:repeat(auto-fill, minmax(270px,1fr));
+    gap:22px;
+    padding:20px 24px 60px;
+  }
+
+  .hero-card{
+    background:#fffdf8;
+    display:flex;
+    flex-direction:column;
+    overflow:hidden;
+    cursor:pointer;
+    transition:box-shadow .12s ease;
+  }
+  .hero-card:hover{
+    box-shadow:11px 11px 0 var(--line);
+  }
+  .hero-card.playing{
+    box-shadow:5px 5px 0 var(--line);
+  }
+  .hero-card:nth-child(3n+1){transform:rotate(-0.4deg);}
+  .hero-card:nth-child(3n+2){transform:rotate(0.3deg);}
+  .hero-card:nth-child(3n){transform:rotate(-0.2deg);}
+
+  .hero-head{
+    display:flex;
+    align-items:center;
+    gap:12px;
+    padding:16px 16px 10px;
+    border-bottom:3px solid var(--line);
+  }
+  .emblem{
+    width:52px;height:52px;
+    border-radius:50%;
+    border:3px solid var(--line);
+    display:flex;align-items:center;justify-content:center;
+    flex-shrink:0;
+  }
+  .hero-head .titles h3{
+    margin:0; font-size:24px; line-height:1;
+  }
+  .hero-head .titles .tagline{
+    font-size:11.5px;
+    font-style:italic;
+    color:#555;
+    margin-top:2px;
+  }
+
+  .hero-body{padding:14px 16px 8px;flex:1;}
+  .hero-body p{
+    font-size:13px;
+    line-height:1.55;
+    margin:0 0 12px;
+    color:#232323;
+  }
+
+  .stat-row{display:flex;align-items:center;gap:8px;margin-bottom:6px;}
+  .stat-label{
+    width:64px;font-size:10.5px;font-weight:700;
+    text-transform:uppercase;letter-spacing:.5px;color:#444;
+    flex-shrink:0;
+  }
+  .stat-track{
+    flex:1;height:9px;background:var(--paper-dim);
+    border:1.5px solid var(--line);position:relative;
+  }
+  .stat-fill{height:100%;background:var(--crimson);}
+
+  .hero-footer{padding:0 16px 16px;}
+  .play-hint{
+    width:100%;
+    background:var(--steel);
+    color:var(--paper);
+    border:2.5px solid var(--line);
+    padding:9px 0;
+    font-family:'Bebas Neue',sans-serif;
+    font-size:15px;
+    letter-spacing:1.5px;
+    box-shadow:3px 3px 0 var(--line);
+    text-align:center;
+    pointer-events:none;
+  }
+  .hero-card.playing .play-hint{display:none;}
+
+  .video-wrap{
+    margin-top:10px;
+    display:none;
+    border:3px solid var(--line);
+    background:#000;
+  }
+  .video-wrap.open{display:block;}
+  .video-wrap iframe{
+    display:block;
+    width:100%;
+    aspect-ratio:16/9;
+    border:none;
+  }
+
+  .footnote{
+    max-width:900px;
+    margin:0 24px 40px;
+    font-size:11.5px;
+    color:#666;
+    border-top:2px dashed #999;
+    padding-top:12px;
+  }
+
+  /* ---------- sound unlock splash ---------- */
+  #sound-splash{
+    position:fixed;
+    inset:0;
+    background:rgba(11,18,32,0.92);
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    z-index:999;
+    padding:20px;
+  }
+  #sound-splash.hidden{display:none;}
+  .splash-panel{
+    background:var(--paper);
+    border:4px solid var(--line);
+    box-shadow:8px 8px 0 var(--gold);
+    max-width:380px;
+    padding:26px 26px 24px;
+    text-align:center;
+  }
+  .splash-panel h3{
+    font-size:30px;
+    margin:0 0 8px;
+  }
+  .splash-panel p{
+    font-size:13px;
+    color:#333;
+    line-height:1.5;
+    margin:0 0 18px;
+  }
+  .splash-btn{
+    background:var(--crimson);
+    color:var(--paper);
+    border:3px solid var(--line);
+    padding:12px 22px;
+    font-family:'Bebas Neue',sans-serif;
+    font-size:18px;
+    letter-spacing:1.5px;
+    box-shadow:4px 4px 0 var(--line);
+  }
+  .splash-btn:active{transform:translate(4px,4px);box-shadow:0 0 0 var(--line);}
+
+  @media (max-width:480px){
+    .cover-banner h1{font-size:34px;}
+    .topbar h2{font-size:20px;}
+  }
+</style>
+</head>
+<body>
+
+<!-- ============ AUTH SCREEN ============ -->
+<div class="screen" id="auth-screen">
+  <div class="cover">
+    <div class="cover-banner">
+      <div class="eyebrow">MEMBERS ONLY</div>
+      <h1>HERO ARCHIVE</h1>
+      <p>Create an account to unlock full hero dossiers, stat sheets, and trailers.</p>
+    </div>
+
+    <div class="tabs">
+      <button class="tab active" id="tab-login" onclick="showForm('login')">LOG IN</button>
+      <button class="tab" id="tab-signup" onclick="showForm('signup')">SIGN UP</button>
+    </div>
+
+    <!-- LOGIN FORM -->
+    <div class="form-panel" id="login-form">
+      <div class="field">
+        <label for="login-username">Username</label>
+        <input id="login-username" type="text" autocomplete="username">
+      </div>
+      <div class="field">
+        <label for="login-password">Password</label>
+        <input id="login-password" type="password" autocomplete="current-password">
+      </div>
+      <button class="primary-btn" onclick="handleLogin()">ENTER ARCHIVE</button>
+      <div id="login-msg"></div>
+      <div class="switch-hint">No account yet? <button onclick="showForm('signup')">Sign up here</button></div>
+    </div>
+
+    <!-- SIGNUP FORM -->
+    <div class="form-panel hidden" id="signup-form">
+      <div class="field">
+        <label for="signup-username">Choose a username</label>
+        <input id="signup-username" type="text" autocomplete="username">
+      </div>
+      <div class="field">
+        <label for="signup-password">Choose a password</label>
+        <input id="signup-password" type="password" autocomplete="new-password">
+      </div>
+      <div class="field">
+        <label for="signup-confirm">Confirm password</label>
+        <input id="signup-confirm" type="password" autocomplete="new-password">
+      </div>
+      <button class="primary-btn" onclick="handleSignup()">CREATE ACCOUNT</button>
+      <div id="signup-msg"></div>
+      <div class="switch-hint">Already registered? <button onclick="showForm('login')">Log in here</button></div>
+    </div>
+  </div>
+</div>
+
+<!-- ============ DASHBOARD SCREEN ============ -->
+<div class="screen" id="dashboard-screen">
+
+  <div id="sound-splash">
+    <div class="splash-panel">
+      <h3>ENABLE SOUND?</h3>
+      <p>Browsers block videos from playing with sound until you interact with the page. Tap below once, and every trailer you open after this will play with sound automatically.</p>
+      <button class="splash-btn" onclick="unlockSound()">🔊 ENABLE & ENTER ARCHIVE</button>
+    </div>
+  </div>
+
+  <div class="topbar">
+    <div class="brand">
+      <div class="dot"></div>
+      <h2>HERO ARCHIVE</h2>
+    </div>
+    <div style="display:flex;align-items:center;gap:14px;">
+      <span class="who" id="who-label"></span>
+      <button class="logout-btn" onclick="handleLogout()">LOG OUT</button>
+    </div>
+  </div>
+
+  <div class="intro-strip">
+    <p>Full clearance granted. Below is the current roster: origin notes, power ratings, and an official trailer for each file. Ratings are out of 10 and reflect commonly known comic portrayals, not any single continuity.</p>
+  </div>
+
+  <div class="grid" id="hero-grid"></div>
+
+  <div class="footnote">
+    Note: character artwork isn't reproduced here since the costumes and logos are trademarked. Emblems below are original stand-ins. Trailers are embedded directly from each studio's official YouTube channel, not rehosted.
+  </div>
+</div>
+
+<script>
+  // ---------- in-memory "database" (resets on page reload — no backend) ----------
+  const users = {}; // { username: password }
+  let currentUser = null;
+  let soundUnlocked = false;
+
+  function showForm(which){
+    document.getElementById('login-form').classList.toggle('hidden', which!=='login');
+    document.getElementById('signup-form').classList.toggle('hidden', which!=='signup');
+    document.getElementById('tab-login').classList.toggle('active', which==='login');
+    document.getElementById('tab-signup').classList.toggle('active', which==='signup');
+    document.getElementById('login-msg').innerHTML = '';
+    document.getElementById('signup-msg').innerHTML = '';
+  }
+
+  function setMsg(id, text, type){
+    document.getElementById(id).innerHTML =
+      `<div class="msg ${type}">${text}</div>`;
+  }
+
+  function handleSignup(){
+    const u = document.getElementById('signup-username').value.trim();
+    const p = document.getElementById('signup-password').value;
+    const c = document.getElementById('signup-confirm').value;
+
+    if(u.length < 3){
+      setMsg('signup-msg','Username needs at least 3 characters.','error'); return;
+    }
+    if(p.length < 4){
+      setMsg('signup-msg','Password needs at least 4 characters.','error'); return;
+    }
+    if(p !== c){
+      setMsg('signup-msg',"Passwords don't match.",'error'); return;
+    }
+    if(users[u]){
+      setMsg('signup-msg','That username is already taken.','error'); return;
+    }
+
+    users[u] = p;
+    setMsg('signup-msg','Account created! Redirecting to login…','success');
+    setTimeout(()=>{
+      showForm('login');
+      document.getElementById('login-username').value = u;
+    }, 900);
+  }
+
+  function handleLogin(){
+    const u = document.getElementById('login-username').value.trim();
+    const p = document.getElementById('login-password').value;
+
+    if(!users[u] || users[u] !== p){
+      setMsg('login-msg','Incorrect username or password.','error');
+      return;
+    }
+    currentUser = u;
+    enterDashboard();
+  }
+
+  function handleLogout(){
+    currentUser = null;
+    document.getElementById('dashboard-screen').style.display = 'none';
+    document.getElementById('auth-screen').style.display = 'flex';
+    document.getElementById('login-password').value = '';
+    showForm('login');
+  }
+
+  function enterDashboard(){
+    document.getElementById('auth-screen').style.display = 'none';
+    document.getElementById('dashboard-screen').style.display = 'flex';
+    document.getElementById('who-label').textContent = 'Signed in as ' + currentUser;
+    document.getElementById('sound-splash').classList.toggle('hidden', soundUnlocked);
+    renderHeroes();
+  }
+
+  function unlockSound(){
+    soundUnlocked = true;
+    document.getElementById('sound-splash').classList.add('hidden');
+  }
+
+  // ---------- hero data ----------
+  const heroes = [
+    {
+      name:"Superman",
+      tagline:"The Man of Steel",
+      color:"#2f6690",
+      icon:iconBurst,
+      bio:"A last son of a doomed world, raised on a Kansas farm and driven by an old-fashioned sense of duty. Under a yellow sun his body converts light into near-limitless strength, flight, and speed.",
+      stats:{Strength:10,Speed:9,Intel:7,Durability:10},
+      video:"Ox8ZLF6cGM0"
+    },
+    {
+      name:"Batman",
+      tagline:"The Dark Knight",
+      color:"#111318",
+      icon:iconBat,
+      bio:"No powers, just obsession: a billionaire who turned grief into training, funding, and detective work. Wins fights through preparation, gadgets, and knowing his opponent better than they know themselves.",
+      stats:{Strength:6,Speed:6,Intel:10,Durability:6},
+      video:"AJmEaYsLYB8"
+    },
+    {
+      name:"Wonder Woman",
+      tagline:"Princess of Themyscira",
+      color:"#d7263d",
+      icon:iconStar,
+      bio:"An Amazon warrior sent to the outside world as an ambassador of peace, armed with divine strength, an indestructible bracelets, and a lasso that compels the truth.",
+      stats:{Strength:9,Speed:8,Intel:8,Durability:9},
+      video:"Q-g_YNZ90tI"
+    },
+    {
+      name:"The Flash",
+      tagline:"The Fastest Man Alive",
+      color:"#f2a900",
+      icon:iconBolt,
+      bio:"A forensic scientist struck by lightning and chemicals, granting a connection to the Speed Force. Can outrun bullets, vibrate through walls, and occasionally outrun time itself.",
+      stats:{Strength:5,Speed:10,Intel:7,Durability:5},
+      video:"hebWYacbdvc"
+    },
+    {
+      name:"Aquaman",
+      tagline:"King of Atlantis",
+      color:"#0f7a8c",
+      icon:iconWave,
+      bio:"Half-Atlantean ruler with the strength to crush steel and the ability to command sea life and survive crushing ocean depths, caught between two worlds above and below the waves.",
+      stats:{Strength:9,Speed:7,Intel:6,Durability:9},
+      video:"4xq_VeC6sbY"
+    },
+    {
+      name:"Shazam",
+      tagline:"The World's Mightiest Mortal",
+      color:"#7a3fb5",
+      icon:iconLightningStar,
+      bio:"An ordinary teenager who need only speak an ancient wizard's name to transform into an adult hero carrying the gifts of six mythic figures: wisdom, strength, stamina, power, courage, and speed.",
+      stats:{Strength:9,Speed:8,Intel:5,Durability:8},
+      video:"vMa6fMOaEkM"
+    }
+  ];
+
+  function iconBurst(c){return `<svg width="30" height="30" viewBox="0 0 24 24"><polygon points="12,1 15,9 23,9 16,14 19,22 12,17 5,22 8,14 1,9 9,9" fill="${c}"/></svg>`;}
+  function iconBat(c){return `<svg width="28" height="28" viewBox="0 0 24 24"><path d="M12 4c1 2 3 2 4 1 0 2 2 3 4 2-2 2-3 5-3 7 2-1 3-1 4 0-3 1-6 4-9 3-3 1-6-2-9-3 1-1 2-1 4 0 0-2-1-5-3-7 2 1 4 0 4-2 1 1 3 1 4-1z" fill="${c}"/></svg>`;}
+  function iconStar(c){return `<svg width="28" height="28" viewBox="0 0 24 24"><polygon points="12,2 15,9 22,9 16,13.5 18.5,21 12,16.5 5.5,21 8,13.5 2,9 9,9" fill="${c}"/></svg>`;}
+  function iconBolt(c){return `<svg width="26" height="26" viewBox="0 0 24 24"><polygon points="13,1 4,14 11,14 9,23 20,9 12,9" fill="${c}"/></svg>`;}
+  function iconWave(c){return `<svg width="30" height="30" viewBox="0 0 24 24"><path d="M1 9c2-2 4-2 6 0s4 2 6 0 4-2 6 0 4 2 5 0M1 15c2-2 4-2 6 0s4 2 6 0 4-2 6 0 4 2 5 0" stroke="${c}" stroke-width="2" fill="none" stroke-linecap="round"/></svg>`;}
+  function iconLightningStar(c){return `<svg width="28" height="28" viewBox="0 0 24 24"><polygon points="13,1 5,13 10,13 8,23 19,10 12,10" fill="${c}"/></svg>`;}
+
+  function renderHeroes(){
+    const grid = document.getElementById('hero-grid');
+    grid.innerHTML = '';
+    heroes.forEach((h, idx)=>{
+      const statRows = Object.entries(h.stats).map(([label,val])=>`
+        <div class="stat-row">
+          <div class="stat-label">${label}</div>
+          <div class="stat-track"><div class="stat-fill" style="width:${val*10}%; background:${h.color};"></div></div>
+        </div>
+      `).join('');
+
+      const card = document.createElement('div');
+      card.className = 'panel hero-card';
+      card.id = 'card-'+idx;
+      card.onclick = ()=>toggleVideo(idx);
+      card.innerHTML = `
+        <div class="hero-head">
+          <div class="emblem" style="background:${h.color}22; border-color:${h.color};">
+            ${h.icon(h.color)}
+          </div>
+          <div class="titles">
+            <h3>${h.name}</h3>
+            <div class="tagline">${h.tagline}</div>
+          </div>
+        </div>
+        <div class="hero-body">
+          <p>${h.bio}</p>
+          ${statRows}
+        </div>
+        <div class="hero-footer">
+          <div class="play-hint">▶ CLICK CARD TO PLAY TRAILER</div>
+          <div class="video-wrap" id="video-${idx}"></div>
+        </div>
+      `;
+      grid.appendChild(card);
+    });
+  }
+
+  function toggleVideo(idx){
+    const card = document.getElementById('card-'+idx);
+    const wrap = document.getElementById('video-'+idx);
+    const isOpen = wrap.classList.contains('open');
+
+    // close any other card that's currently playing
+    document.querySelectorAll('.video-wrap.open').forEach(el=>{
+      if(el.id !== 'video-'+idx){
+        el.classList.remove('open');
+        el.innerHTML = '';
+        el.closest('.hero-card').classList.remove('playing');
+      }
+    });
+
+    if(isOpen){
+      wrap.classList.remove('open');
+      wrap.innerHTML = '';
+      card.classList.remove('playing');
+    } else {
+      const h = heroes[idx];
+      const muteParam = soundUnlocked ? '0' : '1';
+      wrap.innerHTML = `<iframe src="https://www.youtube.com/embed/${h.video}?autoplay=1&mute=${muteParam}" title="${h.name} trailer" allow="autoplay; encrypted-media" allowfullscreen></iframe>`;
+      wrap.classList.add('open');
+      card.classList.add('playing');
+    }
+  }
+</script>
+</body>
+</html>
